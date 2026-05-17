@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>就活ES管理アプリ</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Hiragino Sans',sans-serif;background:#f5f5f0;color:#1a1a1a;height:100vh;overflow:hidden}
+.app{display:flex;height:100vh}
+.sidebar{width:240px;min-width:240px;border-right:1px solid #e5e5e0;background:#fafaf8;display:flex;flex-direction:column}
+.sidebar-header{padding:18px 16px 14px;border-bottom:1px solid #e5e5e0}
+.sidebar-title{font-size:15px;font-weight:600;display:flex;align-items:center;gap:7px}
+.sidebar-sub{font-size:12px;color:#888;margin-top:3px}
+.add-btn{margin:12px;padding:9px 12px;background:#fff;border:1px solid #ddd;border-radius:8px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;color:#333;font-family:inherit}
+.add-btn:hover{background:#f0f0ec;border-color:#bbb}
+.company-list{flex:1;overflow-y:auto;padding:4px}
+.company-item{padding:10px 12px;border-radius:8px;cursor:pointer;margin-bottom:2px}
+.company-item:hover{background:#f0f0ec}
+.company-item.active{background:#fff;border:1px solid #ddd}
+.company-name{font-size:13px;font-weight:500}
+.company-meta{font-size:11px;color:#888;margin-top:3px;display:flex;gap:6px;align-items:center}
+.status-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#fff}
+.top-bar{padding:13px 20px;border-bottom:1px solid #e5e5e0;display:flex;align-items:center;gap:10px}
+.top-bar-name{font-size:16px;font-weight:600}
+.top-bar-type{font-size:12px;color:#888;background:#f0f0ec;padding:2px 8px;border-radius:20px}
+.tabs{display:flex;border-bottom:1px solid #e5e5e0;padding:0 20px}
+.tab{padding:11px 16px;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;color:#888;display:flex;align-items:center;gap:6px}
+.tab.active{border-bottom-color:#1a1a1a;color:#1a1a1a;font-weight:500}
+.tab:hover{color:#333}
+.content{flex:1;overflow-y:auto;padding:20px}
+.section-title{font-size:11px;font-weight:600;color:#888;margin-bottom:12px;text-transform:uppercase;letter-spacing:.06em}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.info-card{background:#f8f8f5;border-radius:8px;padding:12px}
+.info-label{font-size:11px;color:#888;margin-bottom:4px}
+.info-value{font-size:14px;font-weight:500}
+.status-bar{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.status-chip{padding:5px 13px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid transparent;transition:all .15s}
+.es-card{background:#f8f8f5;border-radius:8px;padding:14px;margin-bottom:12px;border:1px solid #eee}
+.es-q{font-size:13px;font-weight:500;margin-bottom:8px}
+.es-a{font-size:13px;color:#555;line-height:1.65;white-space:pre-wrap}
+.es-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.es-btn{padding:5px 11px;font-size:12px;border:1px solid #ddd;border-radius:6px;cursor:pointer;background:#fff;color:#333;display:flex;align-items:center;gap:4px;font-family:inherit}
+.es-btn:hover{background:#f5f5f0}
+.es-btn:disabled{opacity:.5;cursor:not-allowed}
+.ai-result{background:#eef5ff;border:1px solid #c5d8f5;border-radius:8px;padding:13px;margin-top:10px;font-size:13px;color:#234;line-height:1.7}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:#fff;border-radius:12px;padding:22px;width:500px;max-width:90vw;border:1px solid #ddd;max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.12)}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.form-group{margin-bottom:14px}
+.form-label{font-size:12px;color:#666;margin-bottom:5px;display:block;font-weight:500}
+input,select,textarea{width:100%;padding:8px 11px;font-size:13px;border:1px solid #ddd;border-radius:7px;background:#fff;color:#1a1a1a;font-family:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#888;box-shadow:0 0 0 3px rgba(0,0,0,.06)}
+textarea{resize:vertical;min-height:90px;line-height:1.6}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.btn-primary{padding:8px 18px;background:#1a1a1a;color:#fff;border:none;border-radius:7px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn-primary:hover{background:#333}
+.btn-cancel{padding:8px 18px;background:transparent;border:1px solid #ddd;border-radius:7px;font-size:13px;cursor:pointer;color:#333;font-family:inherit}
+.btn-cancel:hover{background:#f5f5f0}
+.timeline{display:flex;gap:0;margin-bottom:20px}
+.tl-step{flex:1;text-align:center;position:relative}
+.tl-step:not(:last-child)::after{content:'';position:absolute;top:13px;left:50%;width:100%;height:1px;background:#e5e5e0}
+.tl-dot{width:26px;height:26px;border-radius:50%;border:2px solid #ddd;display:flex;align-items:center;justify-content:center;margin:0 auto 4px;background:#fff;position:relative;z-index:1;font-size:12px}
+.tl-label{font-size:11px;color:#888}
+.loading-spinner{display:inline-block;width:13px;height:13px;border:2px solid #ddd;border-top-color:#333;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.char-count{font-size:11px;color:#888;text-align:right;margin-top:3px}
+.delete-btn{margin-left:auto;padding:4px 9px;font-size:12px;border:1px solid #ddd;border-radius:6px;cursor:pointer;background:transparent;color:#999;font-family:inherit}
+.delete-btn:hover{color:#c00;border-color:#c00}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px;color:#aaa}
+.empty-state i{font-size:48px}
+.toast{position:fixed;bottom:24px;right:24px;background:#1a1a1a;color:#fff;padding:9px 18px;border-radius:8px;font-size:13px;z-index:200;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#ddd;border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title"><i class="ti ti-briefcase"></i> 就活ES管理</div>
+      <div class="sidebar-sub" id="company-count">0社登録</div>
+    </div>
+    <button class="add-btn" onclick="openAddCompany()"><i class="ti ti-plus"></i> 企業を追加</button>
+    <div class="company-list" id="company-list"></div>
+  </div>
+  <div class="main" id="main-content">
+    <div class="empty-state">
+      <i class="ti ti-building"></i>
+      <p style="font-size:14px">左から企業を追加して始めましょう</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal" style="display:none">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'es_app_v1';
+const STATUS_COLORS = {
+  '未提出':'#aaa','書類選考中':'#378ADD','一次面接':'#639922',
+  '二次面接':'#EF9F27','最終面接':'#D4537E','内定':'#1D9E75','不採用':'#E24B4A'
+};
+const STATUS_LIST = Object.keys(STATUS_COLORS);
+
+let data = { companies: [] };
+let selectedId = null;
+let activeTab = 'es';
+
+function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch(e) {} }
+function load() { try { const s = localStorage.getItem(STORAGE_KEY); if(s) data = JSON.parse(s); } catch(e) {} render(); }
+function genId() { return Date.now() + '_' + Math.random().toString(36).slice(2,7); }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2200);
+}
+
+function render() {
+  document.getElementById('company-count').textContent = data.companies.length + '社登録';
+  const list = document.getElementById('company-list');
+  list.innerHTML = '';
+  data.companies.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'company-item' + (selectedId === c.id ? ' active' : '');
+    el.onclick = () => { selectedId = c.id; activeTab = 'es'; render(); };
+    el.innerHTML = `<div class="company-name">${esc(c.name)}</div>
+      <div class="company-meta">
+        <span class="status-dot" style="background:${STATUS_COLORS[c.status]||'#aaa'}"></span>
+        <span>${esc(c.status)}</span>
+        ${c.deadline ? '<span>〆'+esc(c.deadline)+'</span>' : ''}
+      </div>`;
+    list.appendChild(el);
+  });
+  renderMain();
+}
+
+function renderMain() {
+  const mc = document.getElementById('main-content');
+  if (!selectedId || !data.companies.find(c => c.id === selectedId)) {
+    mc.innerHTML = `<div class="empty-state"><i class="ti ti-building"></i><p style="font-size:14px">企業を選択してください</p></div>`;
+    return;
+  }
+  const c = data.companies.find(x => x.id === selectedId);
+  mc.innerHTML = `
+    <div class="top-bar">
+      <i class="ti ti-building" style="font-size:20px;color:#555"></i>
+      <span class="top-bar-name">${esc(c.name)}</span>
+      ${c.type ? `<span class="top-bar-type">${esc(c.type)}</span>` : ''}
+      <button class="delete-btn" style="margin-left:auto" onclick="deleteCompany('${c.id}')"><i class="ti ti-trash"></i> 削除</button>
+    </div>
+    <div class="tabs">
+      <div class="tab ${activeTab==='es'?'active':''}" onclick="switchTab('es')"><i class="ti ti-file-text"></i> ES一覧</div>
+      <div class="tab ${activeTab==='status'?'active':''}" onclick="switchTab('status')"><i class="ti ti-timeline"></i> 選考状況</div>
+      <div class="tab ${activeTab==='memo'?'active':''}" onclick="switchTab('memo')"><i class="ti ti-notes"></i> メモ</div>
+    </div>
+    <div class="content" id="tab-content"></div>`;
+  renderTab();
+}
+
+function switchTab(t) { activeTab = t; renderTab(); }
+
+function renderTab() {
+  const c = data.companies.find(x => x.id === selectedId);
+  const tc = document.getElementById('tab-content');
+  if (!tc) return;
+
+  if (activeTab === 'es') {
+    let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <span class="section-title">ES設問・回答</span>
+      <button class="es-btn" onclick="openAddES('${c.id}')"><i class="ti ti-plus"></i> 設問を追加</button>
+    </div>`;
+    if (!c.essays || !c.essays.length) {
+      html += `<div style="text-align:center;padding:48px;color:#aaa;font-size:13px">設問がまだありません。上のボタンから追加してください。</div>`;
+    } else {
+      c.essays.forEach((e, i) => {
+        html += `<div class="es-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+            <div class="es-q">${esc(e.question)}<span style="font-size:11px;color:#aaa;margin-left:8px;font-weight:400">${(e.answer||'').length}字</span></div>
+            <button class="delete-btn" onclick="deleteES('${c.id}',${i})" style="flex-shrink:0"><i class="ti ti-trash"></i></button>
+          </div>
+          <div class="es-a">${esc(e.answer || '（未記入）')}</div>
+          <div class="es-actions">
+            <button class="es-btn" onclick="editES('${c.id}',${i})"><i class="ti ti-edit"></i> 編集</button>
+            <button class="es-btn" id="review-btn-${i}" onclick="reviewES('${c.id}',${i})"><i class="ti ti-sparkles"></i> AI添削</button>
+          </div>
+          ${e.aiReview ? `<div class="ai-result"><strong style="display:block;margin-bottom:6px"><i class="ti ti-sparkles"></i> AI添削アドバイス</strong>${esc(e.aiReview)}</div>` : ''}
+        </div>`;
+      });
+    }
+    tc.innerHTML = html;
+
+  } else if (activeTab === 'status') {
+    const steps = ['書類提出','書類選考','一次面接','二次面接','最終面接','結果'];
+    const idx = {'未提出':-1,'書類選考中':1,'一次面接':2,'二次面接':3,'最終面接':4,'内定':5,'不採用':5};
+    const cur = idx[c.status] ?? 0;
+    let tl = '<div class="timeline">';
+    steps.forEach((s, i) => {
+      const done = i <= cur;
+      tl += `<div class="tl-step">
+        <div class="tl-dot" style="${done?'background:#1a1a1a;border-color:#1a1a1a;color:#fff':''}">
+          ${done ? '<i class="ti ti-check" style="font-size:13px"></i>' : ''}
+        </div>
+        <div class="tl-label">${s}</div>
+      </div>`;
+    });
+    tl += '</div>';
+    let chips = '<div class="status-bar">';
+    STATUS_LIST.forEach(s => {
+      const active = c.status === s;
+      chips += `<div class="status-chip" style="background:${active ? STATUS_COLORS[s]+'22' : '#f5f5f0'};border-color:${active ? STATUS_COLORS[s] : 'transparent'};color:${active ? STATUS_COLORS[s] : '#888'}" onclick="setStatus('${c.id}','${s}')">${s}</div>`;
+    });
+    chips += '</div>';
+    tc.innerHTML = `<div class="section-title" style="margin-bottom:12px">選考ステータス</div>
+      ${tl}${chips}
+      <div class="info-grid">
+        <div class="info-card"><div class="info-label">企業名</div><div class="info-value">${esc(c.name)}</div></div>
+        <div class="info-card"><div class="info-label">業種</div><div class="info-value">${esc(c.type||'—')}</div></div>
+        <div class="info-card"><div class="info-label">ES締め切り</div><div class="info-value">${esc(c.deadline||'—')}</div></div>
+        <div class="info-card"><div class="info-label">志望度</div><div class="info-value">${'★'.repeat(c.priority||0)+'☆'.repeat(5-(c.priority||0))}</div></div>
+      </div>
+      <button class="es-btn" onclick="openEditCompany('${c.id}')"><i class="ti ti-edit"></i> 企業情報を編集</button>`;
+
+  } else if (activeTab === 'memo') {
+    tc.innerHTML = `<div class="section-title" style="margin-bottom:12px">メモ・面接対策</div>
+      <textarea id="memo-area" style="width:100%;min-height:320px;font-size:13px;line-height:1.7" placeholder="面接で聞かれたこと、OB訪問メモ、気になる社風など...">${esc(c.memo||'')}</textarea>
+      <div style="margin-top:10px"><button class="btn-primary" onclick="saveMemo('${c.id}')"><i class="ti ti-device-floppy"></i> 保存</button></div>`;
+  }
+}
+
+function setStatus(cid, s) { const c = data.companies.find(x => x.id===cid); if(c){c.status=s;save();render();} }
+function saveMemo(cid) { const c = data.companies.find(x => x.id===cid); if(c){c.memo=document.getElementById('memo-area').value;save();showToast('メモを保存しました');} }
+function deleteCompany(cid) {
+  if(!confirm('この企業を削除しますか？')) return;
+  data.companies = data.companies.filter(x => x.id !== cid);
+  if(selectedId === cid) selectedId = data.companies[0]?.id || null;
+  save(); render();
+}
+function deleteES(cid, idx) { const c = data.companies.find(x=>x.id===cid); if(c){c.essays.splice(idx,1);save();renderTab();} }
+
+function openAddCompany() {
+  showModal(`<div class="modal-title"><i class="ti ti-building-plus"></i> 企業を追加</div>
+    <div class="form-group"><label class="form-label">企業名 *</label><input id="m-name" placeholder="例：株式会社〇〇"></div>
+    <div class="form-group"><label class="form-label">業種</label><input id="m-type" placeholder="例：IT・通信、メーカー、金融…"></div>
+    <div class="form-group"><label class="form-label">ES締め切り</label><input id="m-deadline" type="date"></div>
+    <div class="form-group"><label class="form-label">志望度</label>
+      <select id="m-priority">
+        <option value="5">★★★★★ 第一志望</option>
+        <option value="4">★★★★☆</option>
+        <option value="3" selected>★★★☆☆ 普通</option>
+        <option value="2">★★☆☆☆</option>
+        <option value="1">★☆☆☆☆</option>
+      </select></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
+      <button class="btn-primary" onclick="addCompany()">追加する</button>
+    </div>`);
+}
+function addCompany() {
+  const name = document.getElementById('m-name').value.trim();
+  if(!name){alert('企業名を入力してください');return;}
+  const c = {id:genId(),name,type:document.getElementById('m-type').value.trim(),deadline:document.getElementById('m-deadline').value,priority:+document.getElementById('m-priority').value,status:'未提出',essays:[],memo:''};
+  data.companies.push(c); selectedId = c.id;
+  save(); closeModal(); render();
+}
+
+function openEditCompany(cid) {
+  const c = data.companies.find(x=>x.id===cid);
+  showModal(`<div class="modal-title"><i class="ti ti-edit"></i> 企業情報を編集</div>
+    <div class="form-group"><label class="form-label">企業名 *</label><input id="m-name" value="${esc(c.name)}"></div>
+    <div class="form-group"><label class="form-label">業種</label><input id="m-type" value="${esc(c.type||'')}"></div>
+    <div class="form-group"><label class="form-label">ES締め切り</label><input id="m-deadline" type="date" value="${c.deadline||''}"></div>
+    <div class="form-group"><label class="form-label">志望度</label>
+      <select id="m-priority">
+        <option value="5" ${c.priority===5?'selected':''}>★★★★★ 第一志望</option>
+        <option value="4" ${c.priority===4?'selected':''}>★★★★☆</option>
+        <option value="3" ${c.priority===3?'selected':''}>★★★☆☆ 普通</option>
+        <option value="2" ${c.priority===2?'selected':''}>★★☆☆☆</option>
+        <option value="1" ${c.priority===1?'selected':''}>★☆☆☆☆</option>
+      </select></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
+      <button class="btn-primary" onclick="editCompany('${cid}')">保存</button>
+    </div>`);
+}
+function editCompany(cid) {
+  const c = data.companies.find(x=>x.id===cid);
+  const name = document.getElementById('m-name').value.trim();
+  if(!name){alert('企業名を入力してください');return;}
+  c.name=name; c.type=document.getElementById('m-type').value.trim();
+  c.deadline=document.getElementById('m-deadline').value; c.priority=+document.getElementById('m-priority').value;
+  save(); closeModal(); render();
+}
+
+function openAddES(cid) {
+  showModal(`<div class="modal-title"><i class="ti ti-file-plus"></i> ES設問を追加</div>
+    <div class="form-group"><label class="form-label">設問</label><input id="m-q" placeholder="例：学生時代に最も力を入れたことを教えてください（400字以内）"></div>
+    <div class="form-group"><label class="form-label">回答</label>
+      <textarea id="m-a" placeholder="回答を入力..." oninput="document.getElementById('m-cnt').textContent=this.value.length+'字'"></textarea>
+      <div class="char-count" id="m-cnt">0字</div></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
+      <button class="btn-primary" onclick="addES('${cid}')">追加する</button>
+    </div>`);
+}
+function addES(cid) {
+  const c = data.companies.find(x=>x.id===cid);
+  const q = document.getElementById('m-q').value.trim();
+  if(!q){alert('設問を入力してください');return;}
+  c.essays.push({question:q,answer:document.getElementById('m-a').value,aiReview:''});
+  save(); closeModal(); activeTab='es'; render();
+}
+
+function editES(cid, idx) {
+  const c = data.companies.find(x=>x.id===cid);
+  const e = c.essays[idx];
+  showModal(`<div class="modal-title"><i class="ti ti-edit"></i> ESを編集</div>
+    <div class="form-group"><label class="form-label">設問</label><input id="m-q" value="${esc(e.question)}"></div>
+    <div class="form-group"><label class="form-label">回答</label>
+      <textarea id="m-a" oninput="document.getElementById('m-cnt').textContent=this.value.length+'字'">${esc(e.answer||'')}</textarea>
+      <div class="char-count" id="m-cnt">${(e.answer||'').length}字</div></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
+      <button class="btn-primary" onclick="saveES('${cid}',${idx})">保存</button>
+    </div>`);
+}
+function saveES(cid, idx) {
+  const c = data.companies.find(x=>x.id===cid);
+  const q = document.getElementById('m-q').value.trim();
+  if(!q){alert('設問を入力してください');return;}
+  c.essays[idx].question=q; c.essays[idx].answer=document.getElementById('m-a').value; c.essays[idx].aiReview='';
+  save(); closeModal(); renderTab();
+}
+
+async function reviewES(cid, idx) {
+  const c = data.companies.find(x=>x.id===cid);
+  const e = c.essays[idx];
+  if(!e.answer||e.answer.trim().length<10){alert('回答が短すぎます。もう少し書いてから添削してください。');return;}
+  const btn = document.getElementById('review-btn-'+idx);
+  if(btn){btn.innerHTML='<span class="loading-spinner"></span> 添削中...';btn.disabled=true;}
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:`あなたは就職活動のESを専門に添削するキャリアアドバイザーです。
+企業名：${c.name}
+設問：${e.question}
+回答：${e.answer}
+
+以下の観点で添削・改善アドバイスをしてください：
+1. 結論ファースト（PREP法）になっているか
+2. 具体性と数値・エピソードの有無
+3. 企業への志望理由・マッチングが伝わるか
+4. 文字数と表現の改善点
+
+200字以内で簡潔にアドバイスをお願いします。`}]
+      })
+    });
+    const d = await res.json();
+    const text = d.content?.map(x=>x.text||'').join('') || '添削に失敗しました';
+    e.aiReview = text; save(); renderTab();
+  } catch(err) {
+    if(btn){btn.innerHTML='<i class="ti ti-sparkles"></i> AI添削';btn.disabled=false;}
+    alert('エラーが発生しました: ' + err.message);
+  }
+}
+
+function showModal(html) { document.getElementById('modal-body').innerHTML=html; document.getElementById('modal').style.display='flex'; }
+function closeModal() { document.getElementById('modal').style.display='none'; }
+document.getElementById('modal').addEventListener('click', e => { if(e.target===document.getElementById('modal'))closeModal(); });
+
+load();
+</script>
+</body>
+</html>
