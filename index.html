@@ -1,387 +1,1362 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>就活ES管理アプリ</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Hiragino Sans',sans-serif;background:#f5f5f0;color:#1a1a1a;height:100vh;overflow:hidden}
-.app{display:flex;height:100vh}
-.sidebar{width:240px;min-width:240px;border-right:1px solid #e5e5e0;background:#fafaf8;display:flex;flex-direction:column}
-.sidebar-header{padding:18px 16px 14px;border-bottom:1px solid #e5e5e0}
-.sidebar-title{font-size:15px;font-weight:600;display:flex;align-items:center;gap:7px}
-.sidebar-sub{font-size:12px;color:#888;margin-top:3px}
-.add-btn{margin:12px;padding:9px 12px;background:#fff;border:1px solid #ddd;border-radius:8px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;color:#333;font-family:inherit}
-.add-btn:hover{background:#f0f0ec;border-color:#bbb}
-.company-list{flex:1;overflow-y:auto;padding:4px}
-.company-item{padding:10px 12px;border-radius:8px;cursor:pointer;margin-bottom:2px}
-.company-item:hover{background:#f0f0ec}
-.company-item.active{background:#fff;border:1px solid #ddd}
-.company-name{font-size:13px;font-weight:500}
-.company-meta{font-size:11px;color:#888;margin-top:3px;display:flex;gap:6px;align-items:center}
-.status-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
-.main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#fff}
-.top-bar{padding:13px 20px;border-bottom:1px solid #e5e5e0;display:flex;align-items:center;gap:10px}
-.top-bar-name{font-size:16px;font-weight:600}
-.top-bar-type{font-size:12px;color:#888;background:#f0f0ec;padding:2px 8px;border-radius:20px}
-.tabs{display:flex;border-bottom:1px solid #e5e5e0;padding:0 20px}
-.tab{padding:11px 16px;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;color:#888;display:flex;align-items:center;gap:6px}
-.tab.active{border-bottom-color:#1a1a1a;color:#1a1a1a;font-weight:500}
-.tab:hover{color:#333}
-.content{flex:1;overflow-y:auto;padding:20px}
-.section-title{font-size:11px;font-weight:600;color:#888;margin-bottom:12px;text-transform:uppercase;letter-spacing:.06em}
-.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
-.info-card{background:#f8f8f5;border-radius:8px;padding:12px}
-.info-label{font-size:11px;color:#888;margin-bottom:4px}
-.info-value{font-size:14px;font-weight:500}
-.status-bar{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
-.status-chip{padding:5px 13px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid transparent;transition:all .15s}
-.es-card{background:#f8f8f5;border-radius:8px;padding:14px;margin-bottom:12px;border:1px solid #eee}
-.es-q{font-size:13px;font-weight:500;margin-bottom:8px}
-.es-a{font-size:13px;color:#555;line-height:1.65;white-space:pre-wrap}
-.es-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.es-btn{padding:5px 11px;font-size:12px;border:1px solid #ddd;border-radius:6px;cursor:pointer;background:#fff;color:#333;display:flex;align-items:center;gap:4px;font-family:inherit}
-.es-btn:hover{background:#f5f5f0}
-.es-btn:disabled{opacity:.5;cursor:not-allowed}
-.ai-result{background:#eef5ff;border:1px solid #c5d8f5;border-radius:8px;padding:13px;margin-top:10px;font-size:13px;color:#234;line-height:1.7}
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100}
-.modal{background:#fff;border-radius:12px;padding:22px;width:500px;max-width:90vw;border:1px solid #ddd;max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.12)}
-.modal-title{font-size:16px;font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:8px}
-.form-group{margin-bottom:14px}
-.form-label{font-size:12px;color:#666;margin-bottom:5px;display:block;font-weight:500}
-input,select,textarea{width:100%;padding:8px 11px;font-size:13px;border:1px solid #ddd;border-radius:7px;background:#fff;color:#1a1a1a;font-family:inherit;outline:none}
-input:focus,select:focus,textarea:focus{border-color:#888;box-shadow:0 0 0 3px rgba(0,0,0,.06)}
-textarea{resize:vertical;min-height:90px;line-height:1.6}
-.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
-.btn-primary{padding:8px 18px;background:#1a1a1a;color:#fff;border:none;border-radius:7px;font-size:13px;cursor:pointer;font-family:inherit}
-.btn-primary:hover{background:#333}
-.btn-cancel{padding:8px 18px;background:transparent;border:1px solid #ddd;border-radius:7px;font-size:13px;cursor:pointer;color:#333;font-family:inherit}
-.btn-cancel:hover{background:#f5f5f0}
-.timeline{display:flex;gap:0;margin-bottom:20px}
-.tl-step{flex:1;text-align:center;position:relative}
-.tl-step:not(:last-child)::after{content:'';position:absolute;top:13px;left:50%;width:100%;height:1px;background:#e5e5e0}
-.tl-dot{width:26px;height:26px;border-radius:50%;border:2px solid #ddd;display:flex;align-items:center;justify-content:center;margin:0 auto 4px;background:#fff;position:relative;z-index:1;font-size:12px}
-.tl-label{font-size:11px;color:#888}
-.loading-spinner{display:inline-block;width:13px;height:13px;border:2px solid #ddd;border-top-color:#333;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
-@keyframes spin{to{transform:rotate(360deg)}}
-.char-count{font-size:11px;color:#888;text-align:right;margin-top:3px}
-.delete-btn{margin-left:auto;padding:4px 9px;font-size:12px;border:1px solid #ddd;border-radius:6px;cursor:pointer;background:transparent;color:#999;font-family:inherit}
-.delete-btn:hover{color:#c00;border-color:#c00}
-.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px;color:#aaa}
-.empty-state i{font-size:48px}
-.toast{position:fixed;bottom:24px;right:24px;background:#1a1a1a;color:#fff;padding:9px 18px;border-radius:8px;font-size:13px;z-index:200;animation:fadeIn .2s}
-@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-::-webkit-scrollbar{width:5px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:#ddd;border-radius:3px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>就活ES整理ツール</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f3;
+      --bg-top: #f8faf7;
+      --bg-bottom: #edf2f1;
+      --panel: #ffffff;
+      --panel-2: #eef3f5;
+      --field: #ffffff;
+      --sidebar-bg: #fbfcfb;
+      --hover: #f3f7f6;
+      --selected: #e7f3f1;
+      --selected-line: #a8cbc6;
+      --ink: #1f2a2e;
+      --muted: #667276;
+      --line: #d9e0dc;
+      --accent: #157f74;
+      --accent-2: #b7434b;
+      --warn: #a96910;
+      --focus: rgba(21, 127, 116, .2);
+      --shadow: 0 18px 45px rgba(33, 47, 51, .1);
+    }
+
+    body[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #101516;
+      --bg-top: #151b1c;
+      --bg-bottom: #0b1011;
+      --panel: #182122;
+      --panel-2: #222d2f;
+      --field: #111819;
+      --sidebar-bg: #141c1d;
+      --hover: #202b2d;
+      --selected: #173431;
+      --selected-line: #2b6e66;
+      --ink: #e8eeee;
+      --muted: #9aa9aa;
+      --line: #334043;
+      --accent: #45c0b2;
+      --accent-2: #ff8c96;
+      --warn: #e7b65f;
+      --focus: rgba(69, 192, 178, .24);
+      --shadow: 0 18px 45px rgba(0, 0, 0, .32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans JP", sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 42%, var(--bg-bottom) 100%);
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--ink);
+      min-height: 38px;
+      padding: 0 12px;
+      cursor: pointer;
+      transition: background .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
+    }
+
+    button:hover { border-color: #9ab4af; }
+    button:active { transform: translateY(1px); }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.danger {
+      color: var(--accent-2);
+      border-color: rgba(183, 67, 75, .32);
+    }
+    button.icon {
+      width: 38px;
+      padding: 0;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--field);
+      color: var(--ink);
+      padding: 10px 11px;
+      outline: none;
+      min-height: 38px;
+    }
+
+    input[type="checkbox"] {
+      width: auto;
+      min-height: 0;
+      margin-right: 8px;
+      accent-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 140px;
+      line-height: 1.65;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--focus);
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .app {
+      width: min(1480px, 100%);
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) auto;
+      gap: 18px;
+      align-items: end;
+      padding: 18px 0 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric {
+      background: color-mix(in srgb, var(--panel) 72%, transparent);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .ad-strip {
+      min-height: 92px;
+      margin-bottom: 14px;
+      border: 1px dashed #b8c8c4;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--panel) 72%, transparent);
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ad-label {
+      position: absolute;
+      top: 7px;
+      left: 10px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .ad-placeholder {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+      padding: 18px;
+    }
+
+    .ad-slot {
+      display: block;
+      width: 100%;
+      min-height: 90px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 420px minmax(0, 1fr);
+      min-height: calc(100vh - 180px);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--line);
+      background: var(--sidebar-bg);
+      min-width: 0;
+    }
+
+    .filters {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 150px;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: var(--panel-2);
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+
+    .segmented button {
+      border: 0;
+      min-height: 34px;
+      background: transparent;
+      color: var(--muted);
+      padding: 0 8px;
+      white-space: nowrap;
+    }
+
+    .segmented button.active {
+      background: var(--panel);
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(31, 42, 46, .08);
+    }
+
+    .list {
+      max-height: calc(100vh - 345px);
+      overflow: auto;
+      padding: 8px;
+    }
+
+    .entry {
+      width: 100%;
+      display: grid;
+      gap: 8px;
+      text-align: left;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      padding: 12px;
+      min-height: auto;
+    }
+
+    .entry:hover { background: var(--hover); }
+    .entry.active {
+      background: var(--selected);
+      border-color: var(--selected-line);
+    }
+
+    .entry-main {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .entry-company {
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .entry-role {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      background: #edf2f1;
+      color: #3e5554;
+    }
+
+    .badge.hot { background: #fff0e0; color: var(--warn); }
+    .badge.done { background: #e4f2e8; color: #24713d; }
+    .badge.fail { background: #f8e7e9; color: var(--accent-2); }
+
+    .entry-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .editor {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      background: var(--panel);
+    }
+
+    .editor-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .editor-title {
+      min-width: 0;
+    }
+
+    .editor-title h2 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .editor-title p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .editor-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .form {
+      overflow: auto;
+      padding: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .section {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .section:first-child {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-title h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .counter {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .notes {
+      display: grid;
+      gap: 10px;
+    }
+
+    .question {
+      display: grid;
+      grid-template-columns: minmax(0, .82fr) minmax(0, 1.35fr) 76px 42px;
+      gap: 8px;
+      align-items: start;
+    }
+
+    .ai-review {
+      grid-column: 2 / -1;
+      border: 1px solid #cbdedb;
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 0;
+      display: grid;
+      font-size: 13px;
+      line-height: 1.65;
+      overflow: hidden;
+    }
+
+    .ai-review-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border-bottom: 1px solid #cbdedb;
+      background: var(--panel-2);
+    }
+
+    .ai-review-head span {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .ai-review-body {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .ai-review.collapsed .ai-review-body {
+      display: none;
+    }
+
+    .ai-review.collapsed .ai-review-head {
+      border-bottom: 0;
+    }
+
+    .ai-review strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .ai-review ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .ai-score {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      border-radius: 999px;
+      padding: 3px 9px;
+      background: var(--selected);
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .collapse-review {
+      min-height: 30px;
+      width: 34px;
+      padding: 0;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .ai-review.collapsed .collapse-review {
+      transform: rotate(180deg);
+    }
+
+    .ai-draft {
+      border-left: 3px solid var(--accent);
+      padding-left: 10px;
+      color: var(--ink);
+    }
+
+    .confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(10, 16, 17, .42);
+      z-index: 10;
+    }
+
+    .confirm-dialog {
+      width: min(420px, 100%);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .confirm-dialog h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .confirm-dialog p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .empty {
+      display: grid;
+      place-items: center;
+      min-height: 420px;
+      color: var(--muted);
+      text-align: center;
+      padding: 30px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      background: #1f2a2e;
+      color: #fff;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      font-size: 13px;
+      z-index: 5;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .footer {
+      display: flex;
+      justify-content: flex-end;
+      padding: 14px 2px 0;
+      font-size: 12px;
+    }
+
+    .footer a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 980px) {
+      .app { padding: 14px; }
+      .topbar, .workspace, .editor-head {
+        grid-template-columns: 1fr;
+      }
+      .actions, .editor-actions { justify-content: start; }
+      .workspace { min-height: auto; }
+      .sidebar { border-right: 0; border-bottom: 1px solid var(--line); }
+      .list { max-height: 350px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      h1 { font-size: 25px; }
+      .metrics, .filter-row, .grid-2, .grid-3, .question {
+        grid-template-columns: 1fr;
+      }
+      .segmented {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .question button { width: 100%; }
+      .ai-review { grid-column: 1; }
+    }
+  </style>
 </head>
 <body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1>就活ES整理ツール</h1>
+        <p class="subtitle">企業ごとの設問、締切、提出状況、面接メモをひとつの作業台で管理。</p>
+      </div>
+      <div class="actions">
+        <button id="themeToggle" title="ダークモード切替" aria-pressed="false">ダーク</button>
+        <button class="primary" id="addEntry" title="新規ESを追加">＋ 追加</button>
+        <button id="exportCsv" title="CSVを書き出し">CSV</button>
+        <button id="exportJson" title="JSONを書き出し">JSON</button>
+        <button id="importJson" title="JSONを読み込み">読込</button>
+        <input class="hidden" id="fileInput" type="file" accept="application/json">
+      </div>
+    </header>
 
-<div class="app" id="app">
-  <div class="sidebar">
-    <div class="sidebar-header">
-      <div class="sidebar-title"><i class="ti ti-briefcase"></i> 就活ES管理</div>
-      <div class="sidebar-sub" id="company-count">0社登録</div>
-    </div>
-    <button class="add-btn" onclick="openAddCompany()"><i class="ti ti-plus"></i> 企業を追加</button>
-    <div class="company-list" id="company-list"></div>
-  </div>
-  <div class="main" id="main-content">
-    <div class="empty-state">
-      <i class="ti ti-building"></i>
-      <p style="font-size:14px">左から企業を追加して始めましょう</p>
-    </div>
-  </div>
-</div>
+    <section class="metrics" aria-label="集計">
+      <div class="metric"><span>登録</span><strong id="metricTotal">0</strong></div>
+      <div class="metric"><span>7日以内締切</span><strong id="metricSoon">0</strong></div>
+      <div class="metric"><span>未提出</span><strong id="metricDraft">0</strong></div>
+      <div class="metric"><span>通過・内定</span><strong id="metricPass">0</strong></div>
+    </section>
 
-<div class="modal-bg" id="modal" style="display:none">
-  <div class="modal" id="modal-body"></div>
-</div>
+    <aside class="ad-strip" aria-label="広告">
+      <div class="ad-label">広告</div>
+      <ins class="adsbygoogle ad-slot"
+        data-ad-client="ca-pub-0000000000000000"
+        data-ad-slot="0000000000"
+        data-ad-format="horizontal"
+        data-full-width-responsive="true"></ins>
+      <div class="ad-placeholder" id="adPlaceholder">広告枠</div>
+    </aside>
 
-<script>
-const STORAGE_KEY = 'es_app_v1';
-const STATUS_COLORS = {
-  '未提出':'#aaa','書類選考中':'#378ADD','一次面接':'#639922',
-  '二次面接':'#EF9F27','最終面接':'#D4537E','内定':'#1D9E75','不採用':'#E24B4A'
-};
-const STATUS_LIST = Object.keys(STATUS_COLORS);
-
-let data = { companies: [] };
-let selectedId = null;
-let activeTab = 'es';
-
-function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch(e) {} }
-function load() { try { const s = localStorage.getItem(STORAGE_KEY); if(s) data = JSON.parse(s); } catch(e) {} render(); }
-function genId() { return Date.now() + '_' + Math.random().toString(36).slice(2,7); }
-function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
-function showToast(msg) {
-  const t = document.createElement('div');
-  t.className = 'toast'; t.textContent = msg;
-  document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2200);
-}
-
-function render() {
-  document.getElementById('company-count').textContent = data.companies.length + '社登録';
-  const list = document.getElementById('company-list');
-  list.innerHTML = '';
-  data.companies.forEach(c => {
-    const el = document.createElement('div');
-    el.className = 'company-item' + (selectedId === c.id ? ' active' : '');
-    el.onclick = () => { selectedId = c.id; activeTab = 'es'; render(); };
-    el.innerHTML = `<div class="company-name">${esc(c.name)}</div>
-      <div class="company-meta">
-        <span class="status-dot" style="background:${STATUS_COLORS[c.status]||'#aaa'}"></span>
-        <span>${esc(c.status)}</span>
-        ${c.deadline ? '<span>〆'+esc(c.deadline)+'</span>' : ''}
-      </div>`;
-    list.appendChild(el);
-  });
-  renderMain();
-}
-
-function renderMain() {
-  const mc = document.getElementById('main-content');
-  if (!selectedId || !data.companies.find(c => c.id === selectedId)) {
-    mc.innerHTML = `<div class="empty-state"><i class="ti ti-building"></i><p style="font-size:14px">企業を選択してください</p></div>`;
-    return;
-  }
-  const c = data.companies.find(x => x.id === selectedId);
-  mc.innerHTML = `
-    <div class="top-bar">
-      <i class="ti ti-building" style="font-size:20px;color:#555"></i>
-      <span class="top-bar-name">${esc(c.name)}</span>
-      ${c.type ? `<span class="top-bar-type">${esc(c.type)}</span>` : ''}
-      <button class="delete-btn" style="margin-left:auto" onclick="deleteCompany('${c.id}')"><i class="ti ti-trash"></i> 削除</button>
-    </div>
-    <div class="tabs">
-      <div class="tab ${activeTab==='es'?'active':''}" onclick="switchTab('es')"><i class="ti ti-file-text"></i> ES一覧</div>
-      <div class="tab ${activeTab==='status'?'active':''}" onclick="switchTab('status')"><i class="ti ti-timeline"></i> 選考状況</div>
-      <div class="tab ${activeTab==='memo'?'active':''}" onclick="switchTab('memo')"><i class="ti ti-notes"></i> メモ</div>
-    </div>
-    <div class="content" id="tab-content"></div>`;
-  renderTab();
-}
-
-function switchTab(t) { activeTab = t; renderTab(); }
-
-function renderTab() {
-  const c = data.companies.find(x => x.id === selectedId);
-  const tc = document.getElementById('tab-content');
-  if (!tc) return;
-
-  if (activeTab === 'es') {
-    let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-      <span class="section-title">ES設問・回答</span>
-      <button class="es-btn" onclick="openAddES('${c.id}')"><i class="ti ti-plus"></i> 設問を追加</button>
-    </div>`;
-    if (!c.essays || !c.essays.length) {
-      html += `<div style="text-align:center;padding:48px;color:#aaa;font-size:13px">設問がまだありません。上のボタンから追加してください。</div>`;
-    } else {
-      c.essays.forEach((e, i) => {
-        html += `<div class="es-card">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-            <div class="es-q">${esc(e.question)}<span style="font-size:11px;color:#aaa;margin-left:8px;font-weight:400">${(e.answer||'').length}字</span></div>
-            <button class="delete-btn" onclick="deleteES('${c.id}',${i})" style="flex-shrink:0"><i class="ti ti-trash"></i></button>
+    <main class="workspace">
+      <aside class="sidebar">
+        <div class="filters">
+          <div class="filter-row">
+            <input id="search" type="search" placeholder="企業・職種・タグで検索">
+            <select id="statusFilter" aria-label="状況で絞り込み">
+              <option value="all">すべて</option>
+              <option value="draft">未提出</option>
+              <option value="submitted">提出済</option>
+              <option value="interview">面接中</option>
+              <option value="pass">通過・内定</option>
+              <option value="fail">見送り</option>
+            </select>
           </div>
-          <div class="es-a">${esc(e.answer || '（未記入）')}</div>
-          <div class="es-actions">
-            <button class="es-btn" onclick="editES('${c.id}',${i})"><i class="ti ti-edit"></i> 編集</button>
-            <button class="es-btn" id="review-btn-${i}" onclick="reviewES('${c.id}',${i})"><i class="ti ti-sparkles"></i> AI添削</button>
+          <div class="segmented" aria-label="並び替え">
+            <button class="active" data-sort="deadline">締切</button>
+            <button data-sort="updated">更新</button>
+            <button data-sort="company">企業</button>
+            <button data-sort="priority">優先</button>
           </div>
-          ${e.aiReview ? `<div class="ai-result"><strong style="display:block;margin-bottom:6px"><i class="ti ti-sparkles"></i> AI添削アドバイス</strong>${esc(e.aiReview)}</div>` : ''}
-        </div>`;
+        </div>
+        <div class="list" id="entryList"></div>
+      </aside>
+
+      <section class="editor">
+        <div class="editor-head">
+          <div class="editor-title">
+            <h2 id="editorCompany">ESを選択</h2>
+            <p id="editorMeta">左の一覧から選ぶか、新しく追加してください。</p>
+          </div>
+          <div class="editor-actions">
+            <button id="duplicateEntry" title="複製">複製</button>
+            <button class="danger" id="deleteEntry" title="削除">削除</button>
+          </div>
+        </div>
+
+        <form class="form" id="entryForm">
+          <div class="empty" id="emptyState">まだ編集するESがありません。</div>
+          <div id="formFields" class="hidden">
+            <div class="section">
+              <div class="grid-3">
+                <label>企業名<input name="company" required></label>
+                <label>職種・コース<input name="role"></label>
+                <label>締切<input name="deadline" type="date"></label>
+              </div>
+              <div class="grid-3 section">
+                <label>状況
+                  <select name="status">
+                    <option value="draft">未提出</option>
+                    <option value="submitted">提出済</option>
+                    <option value="interview">面接中</option>
+                    <option value="pass">通過・内定</option>
+                    <option value="fail">見送り</option>
+                  </select>
+                </label>
+                <label>優先度
+                  <select name="priority">
+                    <option value="3">高</option>
+                    <option value="2">中</option>
+                    <option value="1">低</option>
+                  </select>
+                </label>
+                <label>タグ<input name="tags" placeholder="例: IT, 本命, 早期"></label>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-title">
+                <h3>設問と回答</h3>
+                <div class="actions">
+                  <button type="button" id="addQuestion">＋ 設問</button>
+                </div>
+              </div>
+              <div class="notes" id="questions"></div>
+            </div>
+
+            <div class="section">
+              <div class="grid-2">
+                <label>企業研究メモ<textarea name="research" placeholder="事業、強み、求める人物像、逆質問など"></textarea></label>
+                <label>面接・選考メモ<textarea name="interview" placeholder="聞かれたこと、次回までに直すこと"></textarea></label>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-title">
+                <h3>提出前チェック</h3>
+                <span class="counter" id="wordCount">0字</span>
+              </div>
+              <div class="grid-3">
+                <label><input name="checkedCompany" type="checkbox"> 企業名を確認</label>
+                <label><input name="checkedLimit" type="checkbox"> 字数を確認</label>
+                <label><input name="checkedSubmit" type="checkbox"> 提出形式を確認</label>
+              </div>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <a href="privacy.html">プライバシーポリシー</a>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="confirm-backdrop hidden" id="deleteConfirm" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmTitle">
+    <div class="confirm-dialog">
+      <h3 id="deleteConfirmTitle">企業を削除しますか？</h3>
+      <p id="deleteConfirmText">この操作は元に戻せません。</p>
+      <div class="confirm-actions">
+        <button type="button" id="cancelDelete">キャンセル</button>
+        <button class="danger" type="button" id="confirmDelete">削除する</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const AD_CLIENT = "ca-pub-0000000000000000";
+    const AD_SLOT = "0000000000";
+    const STORAGE_KEY = "es-organizer-v1";
+    const THEME_KEY = "es-organizer-theme";
+    const statusLabels = {
+      draft: "未提出",
+      submitted: "提出済",
+      interview: "面接中",
+      pass: "通過・内定",
+      fail: "見送り"
+    };
+
+    const sampleEntries = [
+      {
+        id: crypto.randomUUID(),
+        company: "みらいテック",
+        role: "総合職 / プロダクト企画",
+        deadline: nextDate(5),
+        status: "draft",
+        priority: "3",
+        tags: "本命, IT",
+        research: "顧客課題を起点にしたSaaS開発。中期計画では既存事業の深耕と海外展開。",
+        interview: "",
+        questions: [
+          { prompt: "学生時代に力を入れたこと", answer: "ゼミでの共同研究において、調査設計と進行管理を担当しました。" },
+          { prompt: "志望動機", answer: "課題発見から改善までを継続的に回す事業姿勢に惹かれています。" }
+        ],
+        checkedCompany: false,
+        checkedLimit: false,
+        checkedSubmit: false,
+        updatedAt: new Date().toISOString()
+      }
+    ];
+
+    let entries = loadEntries();
+    let selectedId = entries[0]?.id || null;
+    let sortMode = "deadline";
+
+    const list = document.querySelector("#entryList");
+    const form = document.querySelector("#entryForm");
+    const fields = document.querySelector("#formFields");
+    const emptyState = document.querySelector("#emptyState");
+    const questions = document.querySelector("#questions");
+    const toast = document.querySelector("#toast");
+    const deleteConfirm = document.querySelector("#deleteConfirm");
+    const deleteConfirmText = document.querySelector("#deleteConfirmText");
+
+    document.querySelector("#themeToggle").addEventListener("click", toggleTheme);
+    document.querySelector("#addEntry").addEventListener("click", addEntry);
+    document.querySelector("#deleteEntry").addEventListener("click", deleteEntry);
+    document.querySelector("#duplicateEntry").addEventListener("click", duplicateEntry);
+    document.querySelector("#addQuestion").addEventListener("click", addQuestion);
+    document.querySelector("#search").addEventListener("input", render);
+    document.querySelector("#statusFilter").addEventListener("change", render);
+    document.querySelector("#exportCsv").addEventListener("click", exportCsv);
+    document.querySelector("#exportJson").addEventListener("click", exportJson);
+    document.querySelector("#importJson").addEventListener("click", () => document.querySelector("#fileInput").click());
+    document.querySelector("#fileInput").addEventListener("change", importJson);
+    document.querySelector("#cancelDelete").addEventListener("click", closeDeleteConfirm);
+    document.querySelector("#confirmDelete").addEventListener("click", confirmDeleteEntry);
+    deleteConfirm.addEventListener("click", (event) => {
+      if (event.target === deleteConfirm) closeDeleteConfirm();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !deleteConfirm.classList.contains("hidden")) closeDeleteConfirm();
+    });
+
+    document.querySelectorAll(".segmented button").forEach((button) => {
+      button.addEventListener("click", () => {
+        sortMode = button.dataset.sort;
+        document.querySelectorAll(".segmented button").forEach((item) => item.classList.toggle("active", item === button));
+        render();
+      });
+    });
+
+    form.addEventListener("input", () => {
+      const entry = currentEntry();
+      if (!entry) return;
+      const data = new FormData(form);
+      Object.assign(entry, {
+        company: data.get("company").trim(),
+        role: data.get("role").trim(),
+        deadline: data.get("deadline"),
+        status: data.get("status"),
+        priority: data.get("priority"),
+        tags: data.get("tags").trim(),
+        research: data.get("research"),
+        interview: data.get("interview"),
+        checkedCompany: data.get("checkedCompany") === "on",
+        checkedLimit: data.get("checkedLimit") === "on",
+        checkedSubmit: data.get("checkedSubmit") === "on",
+        updatedAt: new Date().toISOString()
+      });
+      entry.questions = [...questions.querySelectorAll(".question")].map((row, index) => ({
+        prompt: row.querySelector("[data-question]").value,
+        answer: row.querySelector("[data-answer]").value,
+        aiFeedback: entry.questions[index]?.aiFeedback || "",
+        aiCollapsed: entry.questions[index]?.aiCollapsed || false
+      }));
+      saveEntries();
+      render(false);
+    });
+
+    function applyTheme(theme) {
+      document.body.dataset.theme = theme;
+      const button = document.querySelector("#themeToggle");
+      button.textContent = theme === "dark" ? "ライト" : "ダーク";
+      button.setAttribute("aria-pressed", String(theme === "dark"));
+      localStorage.setItem(THEME_KEY, theme);
+    }
+
+    function toggleTheme() {
+      applyTheme(document.body.dataset.theme === "dark" ? "light" : "dark");
+    }
+
+    function nextDate(offset) {
+      const date = new Date();
+      date.setDate(date.getDate() + offset);
+      return date.toISOString().slice(0, 10);
+    }
+
+    function loadEntries() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return Array.isArray(saved) && saved.length ? saved : sampleEntries;
+      } catch {
+        return sampleEntries;
+      }
+    }
+
+    function saveEntries() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }
+
+    function currentEntry() {
+      return entries.find((entry) => entry.id === selectedId);
+    }
+
+    function addEntry() {
+      const entry = {
+        id: crypto.randomUUID(),
+        company: "新規企業",
+        role: "",
+        deadline: "",
+        status: "draft",
+        priority: "2",
+        tags: "",
+        research: "",
+        interview: "",
+        questions: [{ prompt: "", answer: "" }],
+        checkedCompany: false,
+        checkedLimit: false,
+        checkedSubmit: false,
+        updatedAt: new Date().toISOString()
+      };
+      entries.unshift(entry);
+      selectedId = entry.id;
+      saveEntries();
+      render();
+      showToast("追加しました");
+    }
+
+    function duplicateEntry() {
+      const entry = currentEntry();
+      if (!entry) return;
+      const copy = JSON.parse(JSON.stringify(entry));
+      copy.id = crypto.randomUUID();
+      copy.company = `${entry.company || "無題"} コピー`;
+      copy.status = "draft";
+      copy.updatedAt = new Date().toISOString();
+      entries.unshift(copy);
+      selectedId = copy.id;
+      saveEntries();
+      render();
+      showToast("複製しました");
+    }
+
+    function deleteEntry() {
+      const entry = currentEntry();
+      if (!entry) return;
+      deleteConfirm.dataset.targetId = entry.id;
+      deleteConfirmText.textContent = `${entry.company || "このES"}を削除します。この操作は元に戻せません。`;
+      deleteConfirm.classList.remove("hidden");
+      document.querySelector("#cancelDelete").focus();
+    }
+
+    function closeDeleteConfirm() {
+      deleteConfirm.classList.add("hidden");
+      deleteConfirm.dataset.targetId = "";
+    }
+
+    function confirmDeleteEntry() {
+      const targetId = deleteConfirm.dataset.targetId;
+      if (!targetId) return;
+      entries = entries.filter((item) => item.id !== targetId);
+      if (selectedId === targetId) selectedId = entries[0]?.id || null;
+      closeDeleteConfirm();
+      saveEntries();
+      render();
+      showToast("削除しました");
+    }
+
+    function addQuestion() {
+      const entry = currentEntry();
+      if (!entry) return;
+      entry.questions.push({ prompt: "", answer: "" });
+      entry.updatedAt = new Date().toISOString();
+      saveEntries();
+      render();
+    }
+
+    function removeQuestion(index) {
+      const entry = currentEntry();
+      if (!entry) return;
+      entry.questions.splice(index, 1);
+      if (!entry.questions.length) entry.questions.push({ prompt: "", answer: "" });
+      entry.updatedAt = new Date().toISOString();
+      saveEntries();
+      render();
+    }
+
+    function filteredEntries() {
+      const query = document.querySelector("#search").value.trim().toLowerCase();
+      const status = document.querySelector("#statusFilter").value;
+      return entries
+        .filter((entry) => {
+          const text = [entry.company, entry.role, entry.tags, entry.research, entry.interview].join(" ").toLowerCase();
+          return (!query || text.includes(query)) && (status === "all" || entry.status === status);
+        })
+        .sort((a, b) => {
+          if (sortMode === "company") return (a.company || "").localeCompare(b.company || "", "ja");
+          if (sortMode === "priority") return Number(b.priority || 0) - Number(a.priority || 0);
+          if (sortMode === "updated") return new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0);
+          const ad = a.deadline || "9999-12-31";
+          const bd = b.deadline || "9999-12-31";
+          return ad.localeCompare(bd);
+        });
+    }
+
+    function render(syncForm = true) {
+      renderMetrics();
+      renderList();
+      if (syncForm) renderEditor();
+    }
+
+    function renderMetrics() {
+      const soon = entries.filter((entry) => daysLeft(entry.deadline) !== null && daysLeft(entry.deadline) <= 7 && daysLeft(entry.deadline) >= 0).length;
+      document.querySelector("#metricTotal").textContent = entries.length;
+      document.querySelector("#metricSoon").textContent = soon;
+      document.querySelector("#metricDraft").textContent = entries.filter((entry) => entry.status === "draft").length;
+      document.querySelector("#metricPass").textContent = entries.filter((entry) => entry.status === "pass").length;
+    }
+
+    function renderList() {
+      const items = filteredEntries();
+      list.innerHTML = "";
+      if (!items.length) {
+        list.innerHTML = '<div class="empty">該当するESがありません。</div>';
+        return;
+      }
+      for (const entry of items) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `entry ${entry.id === selectedId ? "active" : ""}`;
+        button.addEventListener("click", () => {
+          selectedId = entry.id;
+          render();
+        });
+        const left = daysLeft(entry.deadline);
+        const badgeClass = entry.status === "pass" ? "done" : entry.status === "fail" ? "fail" : left !== null && left <= 3 && entry.status === "draft" ? "hot" : "";
+        button.innerHTML = `
+          <div class="entry-main">
+            <div>
+              <div class="entry-company">${escapeHtml(entry.company || "無題")}</div>
+              <div class="entry-role">${escapeHtml(entry.role || "職種未設定")}</div>
+            </div>
+            <span class="badge ${badgeClass}">${statusLabels[entry.status] || "未設定"}</span>
+          </div>
+          <div class="entry-meta">
+            <span>${entry.deadline ? `締切 ${entry.deadline}` : "締切なし"}</span>
+            <span>${leftText(left)}</span>
+            <span>優先 ${priorityText(entry.priority)}</span>
+          </div>
+        `;
+        list.appendChild(button);
+      }
+    }
+
+    function renderEditor() {
+      const entry = currentEntry();
+      const disabled = !entry;
+      fields.classList.toggle("hidden", disabled);
+      emptyState.classList.toggle("hidden", !disabled);
+      document.querySelector("#deleteEntry").disabled = disabled;
+      document.querySelector("#duplicateEntry").disabled = disabled;
+      if (!entry) {
+        document.querySelector("#editorCompany").textContent = "ESを選択";
+        document.querySelector("#editorMeta").textContent = "左の一覧から選ぶか、新しく追加してください。";
+        return;
+      }
+
+      document.querySelector("#editorCompany").textContent = entry.company || "無題";
+      document.querySelector("#editorMeta").textContent = `${statusLabels[entry.status] || "未設定"} / ${entry.deadline || "締切なし"} / ${entry.tags || "タグなし"}`;
+      setValue("company", entry.company);
+      setValue("role", entry.role);
+      setValue("deadline", entry.deadline);
+      setValue("status", entry.status);
+      setValue("priority", entry.priority);
+      setValue("tags", entry.tags);
+      setValue("research", entry.research);
+      setValue("interview", entry.interview);
+      setChecked("checkedCompany", entry.checkedCompany);
+      setChecked("checkedLimit", entry.checkedLimit);
+      setChecked("checkedSubmit", entry.checkedSubmit);
+      renderQuestions(entry);
+      updateWordCount(entry);
+    }
+
+    function renderQuestions(entry) {
+      questions.innerHTML = "";
+      entry.questions.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = "question";
+        row.innerHTML = `
+          <input data-question value="${escapeAttr(item.prompt)}" placeholder="設問">
+          <textarea data-answer placeholder="回答">${escapeHtml(item.answer)}</textarea>
+          <button type="button" title="この回答をAI添削">AI添削</button>
+          <button class="icon danger" type="button" title="設問を削除">×</button>
+          ${item.aiFeedback ? `
+            <div class="ai-review ${item.aiCollapsed ? "collapsed" : ""}">
+              <div class="ai-review-head">
+                <span>AI添削結果</span>
+                <button class="icon collapse-review" type="button" title="添削結果を折りたたむ" aria-label="添削結果を折りたたむ">^</button>
+              </div>
+              <div class="ai-review-body">${item.aiFeedback}</div>
+            </div>
+          ` : ""}
+        `;
+        row.querySelector('[title="この回答をAI添削"]').addEventListener("click", () => reviewQuestion(index));
+        row.querySelector(".danger").addEventListener("click", () => removeQuestion(index));
+        const collapseButton = row.querySelector(".collapse-review");
+        if (collapseButton) collapseButton.addEventListener("click", () => toggleReview(index));
+        questions.appendChild(row);
       });
     }
-    tc.innerHTML = html;
 
-  } else if (activeTab === 'status') {
-    const steps = ['書類提出','書類選考','一次面接','二次面接','最終面接','結果'];
-    const idx = {'未提出':-1,'書類選考中':1,'一次面接':2,'二次面接':3,'最終面接':4,'内定':5,'不採用':5};
-    const cur = idx[c.status] ?? 0;
-    let tl = '<div class="timeline">';
-    steps.forEach((s, i) => {
-      const done = i <= cur;
-      tl += `<div class="tl-step">
-        <div class="tl-dot" style="${done?'background:#1a1a1a;border-color:#1a1a1a;color:#fff':''}">
-          ${done ? '<i class="ti ti-check" style="font-size:13px"></i>' : ''}
-        </div>
-        <div class="tl-label">${s}</div>
-      </div>`;
-    });
-    tl += '</div>';
-    let chips = '<div class="status-bar">';
-    STATUS_LIST.forEach(s => {
-      const active = c.status === s;
-      chips += `<div class="status-chip" style="background:${active ? STATUS_COLORS[s]+'22' : '#f5f5f0'};border-color:${active ? STATUS_COLORS[s] : 'transparent'};color:${active ? STATUS_COLORS[s] : '#888'}" onclick="setStatus('${c.id}','${s}')">${s}</div>`;
-    });
-    chips += '</div>';
-    tc.innerHTML = `<div class="section-title" style="margin-bottom:12px">選考ステータス</div>
-      ${tl}${chips}
-      <div class="info-grid">
-        <div class="info-card"><div class="info-label">企業名</div><div class="info-value">${esc(c.name)}</div></div>
-        <div class="info-card"><div class="info-label">業種</div><div class="info-value">${esc(c.type||'—')}</div></div>
-        <div class="info-card"><div class="info-label">ES締め切り</div><div class="info-value">${esc(c.deadline||'—')}</div></div>
-        <div class="info-card"><div class="info-label">志望度</div><div class="info-value">${'★'.repeat(c.priority||0)+'☆'.repeat(5-(c.priority||0))}</div></div>
-      </div>
-      <button class="es-btn" onclick="openEditCompany('${c.id}')"><i class="ti ti-edit"></i> 企業情報を編集</button>`;
+    function updateWordCount(entry) {
+      const count = entry.questions.reduce((sum, item) => sum + (item.answer || "").replace(/\s/g, "").length, 0);
+      document.querySelector("#wordCount").textContent = `${count}字`;
+    }
 
-  } else if (activeTab === 'memo') {
-    tc.innerHTML = `<div class="section-title" style="margin-bottom:12px">メモ・面接対策</div>
-      <textarea id="memo-area" style="width:100%;min-height:320px;font-size:13px;line-height:1.7" placeholder="面接で聞かれたこと、OB訪問メモ、気になる社風など...">${esc(c.memo||'')}</textarea>
-      <div style="margin-top:10px"><button class="btn-primary" onclick="saveMemo('${c.id}')"><i class="ti ti-device-floppy"></i> 保存</button></div>`;
-  }
-}
+    function reviewQuestion(index) {
+      const entry = currentEntry();
+      if (!entry) return;
+      syncQuestionsFromDom(entry);
+      const question = entry.questions[index];
+      if (!question || !question.answer.trim()) {
+        alert("添削したい回答を入力してください。");
+        return;
+      }
+      question.aiFeedback = buildAiFeedback(entry, question);
+      question.aiCollapsed = false;
+      entry.updatedAt = new Date().toISOString();
+      saveEntries();
+      render();
+      showToast("AI添削を作成しました");
+    }
 
-function setStatus(cid, s) { const c = data.companies.find(x => x.id===cid); if(c){c.status=s;save();render();} }
-function saveMemo(cid) { const c = data.companies.find(x => x.id===cid); if(c){c.memo=document.getElementById('memo-area').value;save();showToast('メモを保存しました');} }
-function deleteCompany(cid) {
-  if(!confirm('この企業を削除しますか？')) return;
-  data.companies = data.companies.filter(x => x.id !== cid);
-  if(selectedId === cid) selectedId = data.companies[0]?.id || null;
-  save(); render();
-}
-function deleteES(cid, idx) { const c = data.companies.find(x=>x.id===cid); if(c){c.essays.splice(idx,1);save();renderTab();} }
+    function toggleReview(index) {
+      const entry = currentEntry();
+      if (!entry || !entry.questions[index]) return;
+      syncQuestionsFromDom(entry);
+      entry.questions[index].aiCollapsed = !entry.questions[index].aiCollapsed;
+      saveEntries();
+      render();
+    }
 
-function openAddCompany() {
-  showModal(`<div class="modal-title"><i class="ti ti-building-plus"></i> 企業を追加</div>
-    <div class="form-group"><label class="form-label">企業名 *</label><input id="m-name" placeholder="例：株式会社〇〇"></div>
-    <div class="form-group"><label class="form-label">業種</label><input id="m-type" placeholder="例：IT・通信、メーカー、金融…"></div>
-    <div class="form-group"><label class="form-label">ES締め切り</label><input id="m-deadline" type="date"></div>
-    <div class="form-group"><label class="form-label">志望度</label>
-      <select id="m-priority">
-        <option value="5">★★★★★ 第一志望</option>
-        <option value="4">★★★★☆</option>
-        <option value="3" selected>★★★☆☆ 普通</option>
-        <option value="2">★★☆☆☆</option>
-        <option value="1">★☆☆☆☆</option>
-      </select></div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
-      <button class="btn-primary" onclick="addCompany()">追加する</button>
-    </div>`);
-}
-function addCompany() {
-  const name = document.getElementById('m-name').value.trim();
-  if(!name){alert('企業名を入力してください');return;}
-  const c = {id:genId(),name,type:document.getElementById('m-type').value.trim(),deadline:document.getElementById('m-deadline').value,priority:+document.getElementById('m-priority').value,status:'未提出',essays:[],memo:''};
-  data.companies.push(c); selectedId = c.id;
-  save(); closeModal(); render();
-}
+    function syncQuestionsFromDom(entry) {
+      entry.questions = [...questions.querySelectorAll(".question")].map((row, index) => ({
+        prompt: row.querySelector("[data-question]").value,
+        answer: row.querySelector("[data-answer]").value,
+        aiFeedback: entry.questions[index]?.aiFeedback || "",
+        aiCollapsed: entry.questions[index]?.aiCollapsed || false
+      }));
+    }
 
-function openEditCompany(cid) {
-  const c = data.companies.find(x=>x.id===cid);
-  showModal(`<div class="modal-title"><i class="ti ti-edit"></i> 企業情報を編集</div>
-    <div class="form-group"><label class="form-label">企業名 *</label><input id="m-name" value="${esc(c.name)}"></div>
-    <div class="form-group"><label class="form-label">業種</label><input id="m-type" value="${esc(c.type||'')}"></div>
-    <div class="form-group"><label class="form-label">ES締め切り</label><input id="m-deadline" type="date" value="${c.deadline||''}"></div>
-    <div class="form-group"><label class="form-label">志望度</label>
-      <select id="m-priority">
-        <option value="5" ${c.priority===5?'selected':''}>★★★★★ 第一志望</option>
-        <option value="4" ${c.priority===4?'selected':''}>★★★★☆</option>
-        <option value="3" ${c.priority===3?'selected':''}>★★★☆☆ 普通</option>
-        <option value="2" ${c.priority===2?'selected':''}>★★☆☆☆</option>
-        <option value="1" ${c.priority===1?'selected':''}>★☆☆☆☆</option>
-      </select></div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
-      <button class="btn-primary" onclick="editCompany('${cid}')">保存</button>
-    </div>`);
-}
-function editCompany(cid) {
-  const c = data.companies.find(x=>x.id===cid);
-  const name = document.getElementById('m-name').value.trim();
-  if(!name){alert('企業名を入力してください');return;}
-  c.name=name; c.type=document.getElementById('m-type').value.trim();
-  c.deadline=document.getElementById('m-deadline').value; c.priority=+document.getElementById('m-priority').value;
-  save(); closeModal(); render();
-}
+    function buildAiFeedback(entry, question) {
+      const answer = question.answer.trim();
+      const compact = answer.replace(/\s/g, "");
+      const hasCompany = entry.company && answer.includes(entry.company);
+      const hasExperience = /経験|取り組|学び|課題|改善|成果|ゼミ|研究|アルバイト|サークル|インターン/.test(answer);
+      const hasFuture = /貢献|実現|挑戦|成長|活か|携わ|取り組みたい|実現したい/.test(answer);
+      const hasSpecific = /[0-9０-９]|顧客|事業|商品|サービス|理念|強み|職種|現場|チーム|課題/.test(answer);
+      const score = [compact.length >= 180, compact.length <= 500, hasCompany, hasExperience, hasFuture, hasSpecific]
+        .filter(Boolean).length;
+      const issues = [];
 
-function openAddES(cid) {
-  showModal(`<div class="modal-title"><i class="ti ti-file-plus"></i> ES設問を追加</div>
-    <div class="form-group"><label class="form-label">設問</label><input id="m-q" placeholder="例：学生時代に最も力を入れたことを教えてください（400字以内）"></div>
-    <div class="form-group"><label class="form-label">回答</label>
-      <textarea id="m-a" placeholder="回答を入力..." oninput="document.getElementById('m-cnt').textContent=this.value.length+'字'"></textarea>
-      <div class="char-count" id="m-cnt">0字</div></div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
-      <button class="btn-primary" onclick="addES('${cid}')">追加する</button>
-    </div>`);
-}
-function addES(cid) {
-  const c = data.companies.find(x=>x.id===cid);
-  const q = document.getElementById('m-q').value.trim();
-  if(!q){alert('設問を入力してください');return;}
-  c.essays.push({question:q,answer:document.getElementById('m-a').value,aiReview:''});
-  save(); closeModal(); activeTab='es'; render();
-}
+      if (compact.length < 180) issues.push("文字数が短めです。企業を選んだ理由、過去経験、入社後にしたいことを1文ずつ足すと説得力が上がります。");
+      if (compact.length > 500) issues.push("少し長めです。結論、根拠、入社後の貢献に絞り、重複する表現を削ると読みやすくなります。");
+      if (!hasCompany) issues.push("企業名やその企業ならではの事業・強みを入れると、使い回し感が薄まります。");
+      if (!hasExperience) issues.push("自分の経験や価値観と接続すると、志望理由があなた自身の言葉になります。");
+      if (!hasFuture) issues.push("入社後にどう貢献したいかを最後に置くと、採用側が働く姿を想像しやすくなります。");
+      if (!hasSpecific) issues.push("抽象語が多いので、事業名、顧客、課題、職種など具体語を1つ以上入れるのがおすすめです。");
+      if (!issues.length) issues.push("構成はかなり整っています。さらに強くするなら、冒頭の結論を短くし、企業固有の魅力をもう一段具体化しましょう。");
 
-function editES(cid, idx) {
-  const c = data.companies.find(x=>x.id===cid);
-  const e = c.essays[idx];
-  showModal(`<div class="modal-title"><i class="ti ti-edit"></i> ESを編集</div>
-    <div class="form-group"><label class="form-label">設問</label><input id="m-q" value="${esc(e.question)}"></div>
-    <div class="form-group"><label class="form-label">回答</label>
-      <textarea id="m-a" oninput="document.getElementById('m-cnt').textContent=this.value.length+'字'">${esc(e.answer||'')}</textarea>
-      <div class="char-count" id="m-cnt">${(e.answer||'').length}字</div></div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
-      <button class="btn-primary" onclick="saveES('${cid}',${idx})">保存</button>
-    </div>`);
-}
-function saveES(cid, idx) {
-  const c = data.companies.find(x=>x.id===cid);
-  const q = document.getElementById('m-q').value.trim();
-  if(!q){alert('設問を入力してください');return;}
-  c.essays[idx].question=q; c.essays[idx].answer=document.getElementById('m-a').value; c.essays[idx].aiReview='';
-  save(); closeModal(); renderTab();
-}
+      const company = entry.company || "貴社";
+      const role = entry.role ? `${entry.role}として` : "";
+      const researchHint = (entry.research || "").split(/[。.\n]/).find(Boolean) || "事業や顧客課題に向き合う姿勢";
+      const experience = extractExperience(answer);
+      const draft = `私は、${researchHint}に魅力を感じ、${company}を志望します。${experience}この経験から、相手の状況を捉えて課題を整理し、周囲を巻き込みながら改善する力を培いました。入社後は${role}、自分の強みを活かして顧客やチームに必要とされる価値を生み出し、${company}の成長に貢献したいです。`;
 
-async function reviewES(cid, idx) {
-  const c = data.companies.find(x=>x.id===cid);
-  const e = c.essays[idx];
-  if(!e.answer||e.answer.trim().length<10){alert('回答が短すぎます。もう少し書いてから添削してください。');return;}
-  const btn = document.getElementById('review-btn-'+idx);
-  if(btn){btn.innerHTML='<span class="loading-spinner"></span> 添削中...';btn.disabled=true;}
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        model:'claude-sonnet-4-20250514',
-        max_tokens:1000,
-        messages:[{role:'user',content:`あなたは就職活動のESを専門に添削するキャリアアドバイザーです。
-企業名：${c.name}
-設問：${e.question}
-回答：${e.answer}
+      return `
+        <div><span class="ai-score">添削スコア ${score}/6</span></div>
+        <div><strong>直すポイント</strong><ul>${issues.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></div>
+        <div class="ai-draft"><strong>書き換え例</strong>${escapeHtml(draft)}</div>
+      `;
+    }
 
-以下の観点で添削・改善アドバイスをしてください：
-1. 結論ファースト（PREP法）になっているか
-2. 具体性と数値・エピソードの有無
-3. 企業への志望理由・マッチングが伝わるか
-4. 文字数と表現の改善点
+    function extractExperience(answer) {
+      const sentence = answer.split(/[。.\n]/).map((item) => item.trim()).find((item) => /経験|取り組|学び|課題|改善|成果|ゼミ|研究|アルバイト|サークル|インターン/.test(item));
+      if (!sentence) return "学生時代の経験では、目標に向けて課題を見つけ、改善を重ねてきました。";
+      return `${sentence}。`;
+    }
 
-200字以内で簡潔にアドバイスをお願いします。`}]
-      })
-    });
-    const d = await res.json();
-    const text = d.content?.map(x=>x.text||'').join('') || '添削に失敗しました';
-    e.aiReview = text; save(); renderTab();
-  } catch(err) {
-    if(btn){btn.innerHTML='<i class="ti ti-sparkles"></i> AI添削';btn.disabled=false;}
-    alert('エラーが発生しました: ' + err.message);
-  }
-}
+    function setValue(name, value) {
+      const element = form.elements[name];
+      if (element) element.value = value || "";
+    }
 
-function showModal(html) { document.getElementById('modal-body').innerHTML=html; document.getElementById('modal').style.display='flex'; }
-function closeModal() { document.getElementById('modal').style.display='none'; }
-document.getElementById('modal').addEventListener('click', e => { if(e.target===document.getElementById('modal'))closeModal(); });
+    function setChecked(name, value) {
+      const element = form.elements[name];
+      if (element) element.checked = Boolean(value);
+    }
 
-load();
-</script>
+    function daysLeft(value) {
+      if (!value) return null;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(`${value}T00:00:00`);
+      return Math.round((target - today) / 86400000);
+    }
+
+    function leftText(left) {
+      if (left === null) return "日数未定";
+      if (left < 0) return `${Math.abs(left)}日超過`;
+      if (left === 0) return "今日";
+      return `あと${left}日`;
+    }
+
+    function priorityText(value) {
+      return { 3: "高", 2: "中", 1: "低" }[value] || "中";
+    }
+
+    function exportJson() {
+      download(`es-backup-${today()}.json`, JSON.stringify(entries, null, 2), "application/json");
+      showToast("JSONを書き出しました");
+    }
+
+    function exportCsv() {
+      const rows = [
+        ["企業名", "職種", "締切", "状況", "優先度", "タグ", "設問数", "更新日時"],
+        ...entries.map((entry) => [
+          entry.company,
+          entry.role,
+          entry.deadline,
+          statusLabels[entry.status] || entry.status,
+          priorityText(entry.priority),
+          entry.tags,
+          entry.questions.length,
+          entry.updatedAt
+        ])
+      ];
+      const csv = rows.map((row) => row.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      download(`es-list-${today()}.csv`, "\ufeff" + csv, "text/csv;charset=utf-8");
+      showToast("CSVを書き出しました");
+    }
+
+    function importJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!Array.isArray(imported)) throw new Error("Invalid JSON");
+          entries = imported.map((entry) => ({
+            ...entry,
+            id: entry.id || crypto.randomUUID(),
+            questions: Array.isArray(entry.questions) ? entry.questions : [{ prompt: "", answer: "" }],
+            updatedAt: entry.updatedAt || new Date().toISOString()
+          }));
+          selectedId = entries[0]?.id || null;
+          saveEntries();
+          render();
+          showToast("読み込みました");
+        } catch {
+          alert("JSONを読み込めませんでした。");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function download(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = filename;
+      anchor.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function today() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function escapeHtml(value = "") {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    function escapeAttr(value = "") {
+      return escapeHtml(value).replace(/`/g, "&#096;");
+    }
+
+    applyTheme(localStorage.getItem(THEME_KEY) || "light");
+    render();
+    setupAds();
+
+    function setupAds() {
+      const isConfigured = !AD_CLIENT.includes("000000") && !AD_SLOT.includes("000000");
+      const adUnit = document.querySelector(".adsbygoogle");
+      const placeholder = document.querySelector("#adPlaceholder");
+      if (!isConfigured || !adUnit) return;
+
+      adUnit.dataset.adClient = AD_CLIENT;
+      adUnit.dataset.adSlot = AD_SLOT;
+      placeholder?.remove();
+
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(AD_CLIENT)}`;
+      script.crossOrigin = "anonymous";
+      script.onload = () => {
+        try {
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+        } catch {
+          showToast("広告の読み込みに失敗しました");
+        }
+      };
+      document.head.appendChild(script);
+    }
+  </script>
 </body>
 </html>
